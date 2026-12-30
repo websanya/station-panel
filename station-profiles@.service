@@ -1,0 +1,29 @@
+[Unit]
+Description=Station profile adapter
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/station-panel/profiles.env
+ExecStart=/usr/bin/python3 -IB /opt/station-panel/profiles.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+RuntimeMaxSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+MemoryMax=48M
+TasksMax=3
+LimitCORE=0

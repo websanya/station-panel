@@ -1,0 +1,4 @@
+# OSV-Scanner configuration.
+# Every detected vulnerability is strictly blocking.
+# Do not add [[IgnoredVulns]] entries unless an informational upstream notice
+# has no fix and includes an explicit reason.

@@ -1,0 +1,25 @@
+title = "station-panel betterleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented placeholder tokens in example config and synthetic unit tests"
+condition = "AND"
+paths = [
+  '''^config\.example\.json$''',
+  '''^test_.*\.py$''',
+]
+regexes = [
+  '''(CHANGE_ME|test-token|deadbeef|00112233445566778899aabbccddeeff|0{64})''',
+]
+
+[[allowlists]]
+description = "Synthetic wrong-password literal in test_server.py test_gate"
+condition = "AND"
+paths = [
+  '''^test_server\.py$''',
+]
+regexes = [
+  '''^invalid$''',
+]

@@ -1,0 +1,13 @@
+[Unit]
+Description=Station management requests
+
+[Socket]
+ListenStream=/run/station-ops.sock
+SocketMode=0660
+SocketGroup=station-profiles
+RemoveOnStop=yes
+MaxConnections=6
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

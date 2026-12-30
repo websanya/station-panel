@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="color-scheme" content="light dark">
+  <meta id="meta-theme-color" name="theme-color" content="#131519">
+  <script src="theme-init.js"></script>
+  <title>station-panel | Web control panel for smart speakers</title>
+  <meta name="description" content="Vue 3 and Legato UI panel with Ceramic and Dusk themes for rooted Yandex Station speakers, guarded ring and clock control, voice routing, and strict CSP.">
+  <link rel="canonical" href="https://websanya.github.io/station-panel/">
+  <link rel="alternate" hreflang="en" href="https://websanya.github.io/station-panel/">
+  <link rel="alternate" hreflang="ru" href="https://websanya.github.io/station-panel/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://websanya.github.io/station-panel/">
+  <link rel="alternate" type="text/markdown" href="https://websanya.github.io/station-panel/index.md">
+  <link rel="me" href="https://websanya.ru/">
+  <link rel="preload" as="image" href="assets/hero-midi-ceramic.webp" media="(prefers-color-scheme: light)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/hero-midi-dusk.webp" media="(prefers-color-scheme: dark)" fetchpriority="high">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="websanya Open Source">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="station-panel | Web control panel for smart speakers">
+  <meta property="og:description" content="Vue 3 and Legato UI panel with Ceramic and Dusk themes for rooted Yandex Station speakers, guarded ring and clock control, voice routing, and strict CSP.">
+  <meta property="og:url" content="https://websanya.github.io/station-panel/">
+  <meta property="og:image" content="https://websanya.github.io/station-panel/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="station-panel Vue 3 control panel for rooted Yandex Station speakers">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="station-panel | Web control panel for smart speakers">
+  <meta name="twitter:description" content="Vue 3 and Legato UI panel with Ceramic and Dusk themes for rooted Yandex Station speakers, guarded ring and clock control, voice routing, and strict CSP.">
+  <meta name="twitter:image" content="https://websanya.github.io/station-panel/og-image.png">
+  <meta name="twitter:image:alt" content="station-panel Vue 3 control panel for rooted Yandex Station speakers">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://websanya.ru/#/schema/person/d2396e7429f1981ab0b746873ae3a117","name":"Alexander Goncharov","alternateName":["websanya","Александр Гончаров","Вебсаня"],"url":"https://websanya.ru/","sameAs":["https://github.com/websanya","https://t.me/websanya","https://habr.com/ru/users/websanya/","https://contacts.usetech.ru/websanya/"]},{"@type":"WebPage","@id":"https://websanya.github.io/station-panel/#webpage","url":"https://websanya.github.io/station-panel/","name":"station-panel | Web control panel for smart speakers","description":"Vue 3 and Legato UI panel with Ceramic and Dusk themes for rooted Yandex Station speakers, guarded ring and clock control, voice routing, and strict CSP.","inLanguage":"en","isPartOf":{"@id":"https://websanya.github.io/#website"},"mainEntity":{"@id":"https://websanya.github.io/station-panel/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://websanya.github.io/station-panel/og-image.png"},"relatedLink":["https://websanya.github.io/station-suite/","https://websanya.ru/"],"datePublished":"2026-12-30","dateModified":"2026-12-30"},{"@type":"BreadcrumbList","@id":"https://websanya.github.io/station-panel/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"websanya Open Source","item":"https://websanya.github.io/"},{"@type":"ListItem","position":2,"name":"station-panel","item":"https://websanya.github.io/station-panel/"}]},{"@type":["SoftwareApplication","SoftwareSourceCode"],"@id":"https://websanya.github.io/station-panel/#software","name":"station-panel","description":"Vue 3 and Legato UI panel with Ceramic and Dusk themes for rooted Yandex Station speakers, guarded ring and clock control, voice routing, and strict CSP.","url":"https://websanya.github.io/station-panel/","codeRepository":"https://github.com/websanya/station-panel","programmingLanguage":["Python","JavaScript","Vue"],"operatingSystem":"Linux (aarch64, x86_64)","applicationCategory":"UtilitiesApplication","softwareVersion":"0.9.0","datePublished":"2026-12-30","dateModified":"2026-12-30","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/websanya/station-panel/releases","installUrl":"https://websanya.github.io/station-panel/#install","softwareRequirements":"Rooted Linux smart speaker, Python 3.12+ (runtime), Node.js 24+ (build)","softwareHelp":"https://github.com/websanya/station-panel/blob/main/README.md","featureList":["Vue 3 control panel with Legato UI components","Ceramic and Dusk themes with zero-flash switching","15-model hardware catalog with per-model thumbnails","On Air indicator with per-speaker queue and background web search","Voice routing preferences, Master volume, and Bluetooth output","Guarded RGB ring, Sunrise animations, and 7-segment clock","Journals with latency insights and music playback verification","Privilege-separated station-profiles and station-ops handlers","Strict 8-directive CSP, loopback binding, __Host-station cookie, SO_BINDTODEVICE"],"screenshot":"https://websanya.github.io/station-panel/og-image.png","author":{"@id":"https://websanya.ru/#/schema/person/d2396e7429f1981ab0b746873ae3a117"},"contributor":[{"@id":"https://websanya.ru/#/schema/person/d2396e7429f1981ab0b746873ae3a117"}],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://websanya.github.io/station-panel/">
+        <img src="assets/station-mark.webp" alt="" width="28" height="28">
+        <span>station-panel</span>
+      </a>
+      <nav class="nav-controls" aria-label="Navigation">
+        <a class="pill" href="https://websanya.github.io/">All projects</a>
+        <a class="pill" href="./" hreflang="en" lang="en" aria-current="page">EN</a>
+        <a class="pill" href="ru/" hreflang="ru" lang="ru">Русский</a>
+        <button id="theme-toggle" class="pill" type="button" data-label-dark="Dark" data-label-light="Light">Dark</button>
+      </nav>
+    </header>
+
+    <main>
+
+      <div class="hero">
+        <div class="hero-split">
+          <div class="hero-copy">
+            <span class="eyebrow">Vue 3 · Legato UI · v0.9.0</span>
+            <h1>Web control panel for rooted Yandex Station smart speakers</h1>
+            <p class="lead">station-panel is a Vue 3 and Legato UI web panel that drives rooted Yandex Station speakers. It queues per-speaker messages with background web search, writes guarded RGB ring and 7-segment clock frames, shows journals with latency insights, verifies music playback, and separates privileges across hardware adapters behind a strict CSP.</p>
+            <div class="cta-row">
+              <a class="btn primary" href="https://github.com/websanya/station-panel">View on GitHub</a>
+              <a class="btn" href="#install">Install and run</a>
+            </div>
+            <p class="disclaimer">Tested daily on rooted Yandex Station Midi (cucumber) and Yandex Station Lite 2 (plum) speakers. Not affiliated with or endorsed by Yandex, and it ships no rooting guides or vendor firmware.</p>
+          </div>
+          <div class="hero-media">
+            <img class="hero-img hero-img-light" src="assets/hero-midi-ceramic.webp" alt="station-panel web control panel shown on a rooted Yandex Station Midi" width="561" height="400">
+            <img class="hero-img hero-img-dark" src="assets/hero-midi-dusk.webp" alt="station-panel web control panel shown on a rooted Yandex Station Midi" width="737" height="400">
+          </div>
+        </div>
+      </div>
+
+      <section aria-labelledby="sec-features">
+
+        <h2 id="sec-features">What the panel does</h2>
+        <div class="feature-grid">
+        <article class="card">
+          <h3>On Air &amp; voice routing</h3>
+          <p>Per-speaker message queue with background web search, voice routing preferences for route, ChatGPT answer detail, and auto-listen continuation, plus Master volume and Bluetooth output.</p>
+        </article>
+        <article class="card">
+          <h3>Guarded RGB ring &amp; 7-segment clock</h3>
+          <p>Color, brightness, and warm Sunrise animations guarded by panel_ring=guarded-v1, a manual or weather temperature override on the clock, and a pure CSS 7-segment preview.</p>
+        </article>
+        <article class="card">
+          <h3>Journals / Insights / Music verification</h3>
+          <p>Paired conversation turns, stage durations, median and P95 response latency, player-verified stream playback within 90 seconds, and a UBIFS storage view.</p>
+        </article>
+        <article class="card">
+          <h3>Security &amp; privilege-separated adapters</h3>
+          <p>A Python server.py bound to IPv4 loopback behind an HTTPS proxy, a strict 8-directive CSP, scrypt auth, the __Host-station session cookie, SO_BINDTODEVICE VPN pinning, and privilege-separated station-profiles and station-ops UNIX socket handlers, with demo.py as the offline loopback demo stand using the password demo.</p>
+        </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="sec-models">
+        <h2 id="sec-models">15-model hardware catalog</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Fifteen jailbreakable speaker models for reference and preview. Live hardware controls are verified on Midi (cucumber) and Lite 2 (plum).</caption>
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">Codename</th><th scope="col">SoC</th><th scope="col">Root</th><th scope="col">Capabilities</th></tr>
+            </thead>
+            <tbody>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/midi.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Midi</span></th><td>cucumber</td><td>Amlogic A5</td><td>DNS</td><td>Faceted ring + LED clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/lite2.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Lite 2</span></th><td>plum</td><td>Amlogic AXG</td><td>Retail CA</td><td>3-zone RGB ring + 36-zone clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/lite.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Lite</span></th><td>micro</td><td>Amlogic AXG</td><td>DNS</td><td>3 RGB indicators, no clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/fiero.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Fiero Hi</span></th><td>blackthorn</td><td>Amlogic AXG</td><td>DNS (factory)</td><td>3 RGB indicators, no clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/mini.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Mini</span></th><td>YNDX-0004</td><td>Amlogic AXG</td><td>USB / DNS</td><td>6-zone RGB ring + ToF, no clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/mini2.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Mini 2</span></th><td>station-mini2</td><td>Amlogic AXG</td><td>DNS</td><td>6-zone RGB ring + LED clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/mini3.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Mini 3</span></th><td>bergamot</td><td>Amlogic AXG</td><td>Retail CA</td><td>6-zone RGB ring + display</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/mini3pro.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Mini 3 Pro</span></th><td>pickle</td><td>Amlogic A4</td><td>DNS (factory-12)</td><td>16-zone RGB rim + Zigbee + clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/station2.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station 2</span></th><td>station-midi (DT)</td><td>Amlogic AXG</td><td>DNS</td><td>88 LED panel, no clock</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/station3.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station 3</span></th><td>orion</td><td>Amlogic A5</td><td>DNS</td><td>36-zone RGB ring + ambient + display</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/max.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Max</span></th><td>yandexstation_2</td><td>S905X2, Android 9</td><td>DNS + ADB Max</td><td>24-zone RGB wheel + 25x11 matrix</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/gen1.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station (Gen 1)</span></th><td>tulip-d1</td><td>R18, Android 6</td><td>AliceBridge</td><td>24-zone RGB wheel + HDMI, no display</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/street.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">Station Street</span></th><td>mango</td><td>A1, ARMv7</td><td>DNS</td><td>3 RGBW + 4 charge LEDs (IP67)</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/jbl_music.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">JBL Link Music</span></th><td>mt8167</td><td>MT8516, Yocto</td><td>ADB USB</td><td>4 front LEDs, ARMv7</td></tr>
+          <tr><th scope="row"><img class="model-thumb" src="assets/models/jbl_portable.webp" alt="" width="56" height="56" loading="lazy"> <span class="model-name">JBL Link Portable</span></th><td>mt8167</td><td>MT8516, Yocto</td><td>ADB USB-C</td><td>Status + dock charging, ARMv7</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="sec-install">
+        <h2 id="sec-install">Install and run</h2>
+        <div class="code-block">
+          <button class="copy-btn" type="button" data-copy="Copy" data-copied="Copied">Copy</button>
+          <pre><code>npm ci --ignore-scripts
+npm run build
+python3 -B demo.py</code></pre>
+        </div>
+      </section>
+
+      <section class="faq" aria-labelledby="sec-faq">
+        <h2 id="sec-faq">Frequently asked questions</h2>
+        <details>
+          <summary>Does station-panel include rooting guides or firmware?</summary>
+          <p>No. It assumes you already control a rooted speaker and ships no vendor firmware or rooting instructions.</p>
+        </details>
+        <details>
+          <summary>How is the panel secured on a LAN or VPN?</summary>
+          <p>A Python server.py binds IPv4 loopback behind an HTTPS proxy, sets a strict 8-directive CSP, uses scrypt auth and the __Host-station session cookie, can pin sockets with SO_BINDTODEVICE, and hands work to privilege-separated station-profiles and station-ops UNIX socket handlers.</p>
+        </details>
+        <details>
+          <summary>Is there a demo I can try?</summary>
+          <p>Yes. Run python3 -B demo.py and open the offline loopback demo stand with the password demo.</p>
+        </details>
+      </section>
+
+      <section id="contributors" aria-labelledby="sec-contributors">
+        <h2 id="sec-contributors">Contributors</h2>
+        <p><a href="https://github.com/websanya">Alexander Goncharov (@websanya)</a></p>
+      </section>
+    </main>
+
+    <footer>
+      <span><a href="https://websanya.ru/">Alexander Goncharov</a> · MIT</span>
+      <span>Related project <a href="https://websanya.github.io/station-suite/">station-suite</a> · <a href="https://websanya.github.io/station-panel/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+  <script src="app.js" defer></script>
+</body>
+</html>

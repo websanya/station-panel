@@ -1,0 +1,19 @@
+{
+  "host": "stations.example.test",
+  "port": 8080,
+  "salt": "00112233445566778899aabbccddeeff",
+  "hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "stations": {
+    "living_midi": {
+      "label": "Living Room Midi",
+      "address": "192.168.10.2",
+      "interface": "wg0",
+      "port": 18121,
+      "hardware_port": 18120,
+      "bearer": "CHANGE_ME_GENERATE_WITH_SECRETS_TOKEN_URLSAFE_36"
+    },
+    "spare": {
+      "label": "Spare Speaker"
+    }
+  }
+}

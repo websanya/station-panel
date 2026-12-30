@@ -1,0 +1,13 @@
+[Unit]
+Description=Station profile requests from the local panel
+
+[Socket]
+ListenStream=/run/station-profiles.sock
+SocketMode=0660
+SocketGroup=station-profiles
+RemoveOnStop=yes
+MaxConnections=8
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

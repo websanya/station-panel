@@ -1,0 +1,21 @@
+{
+  "name": "station-panel",
+  "private": true,
+  "version": "0.9.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "legato-ui": "1.7.0",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "vite": "8.4.6"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

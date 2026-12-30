@@ -1,0 +1,187 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  web-ci:
+    name: Web build, tests & CSP invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies (lifecycle scripts disabled)
+        run: npm ci --ignore-scripts
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Syntax check (node --check)
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          node --check build.mjs
+          for f in src/*.js tests/*.js; do
+            node --check "${f}"
+          done
+
+      - name: Forbid innerHTML and v-html in src/
+        run: |
+          set -euo pipefail
+          if grep -RnE --exclude-dir=node_modules 'innerHTML|v-html' src/; then
+            echo "::error::innerHTML or v-html is forbidden in src/"
+            exit 1
+          fi
+
+      - name: Forbid inline style= or :style= in src/*.vue
+        run: |
+          set -euo pipefail
+          if grep -nE '(^|[^A-Za-z0-9_-])((v-bind:)|:)?style=' src/*.vue; then
+            echo "::error::inline style attribute is forbidden in src/*.vue under style-src 'self'"
+            exit 1
+          fi
+
+      - name: Forbid <svg in src/
+        run: |
+          set -euo pipefail
+          if grep -Rn --exclude-dir=node_modules '<svg' src/; then
+            echo "::error::<svg> is forbidden in src/"
+            exit 1
+          fi
+
+      - name: Forbid external https:// in index.html and login.html
+        run: |
+          set -euo pipefail
+          if grep -nE 'https://' index.html login.html; then
+            echo "::error::external https:// URLs are forbidden in index.html and login.html"
+            exit 1
+          fi
+
+  python-ci:
+    name: Python lint, mypy, unittest & CSP check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install linters (hash-pinned)
+        run: python3 -m pip install --no-cache-dir --require-hashes -r .github/requirements-lint.txt
+
+      - name: Ruff
+        run: ruff check .
+
+      - name: Mypy
+        run: mypy server.py operations.py profiles.py demo.py scripts/build-site.py
+
+      - name: Unit tests (Python 3.13)
+        run: python3 -B -m unittest discover -v
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests (Python 3.12)
+        run: python3 -B -m unittest discover -v
+
+      - name: Verify exact Content-Security-Policy header in server.py
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import sys
+
+          EXPECTED = (
+              "default-src 'none'; script-src 'self'; style-src 'self'; "
+              "connect-src 'self'; img-src 'self'; frame-ancestors 'none'; "
+              "base-uri 'none'; form-action 'self'"
+          )
+          src = pathlib.Path("server.py").read_text(encoding="utf-8")
+          if EXPECTED not in src:
+              print("server.py missing exact CSP header:", EXPECTED, file=sys.stderr)
+              sys.exit(1)
+          print("CSP exact OK")
+          PY
+
+  site-and-workflows:
+    name: Pages parity, Nu HTML5 & actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Verify generated site parity
+        run: python3 scripts/build-site.py --check
+
+      - name: Syntax check site JS and forbid innerHTML
+        run: |
+          set -euo pipefail
+          node --check site/theme-init.js site/app.js
+          if grep -Rn 'innerHTML' site/; then
+            echo "::error::innerHTML is forbidden in site/"
+            exit 1
+          fi
+
+      - name: Validate HTML5 with Nu HTML Checker (vnu)
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "${PWD}/site:/site:ro" \
+            -v "${PWD}:/repo:ro" \
+            "ghcr.io/validator/validator@sha256:2dd4135ca29ec0ebf40d8cc34041214f43a516396384283ea92c98e67a3cd5e2" \
+            java -jar /vnu.jar --errors-only \
+            /site/index.html /site/ru/index.html /site/404.html /repo/index.html /repo/login.html
+
+      - name: Lint workflows (actionlint + shellcheck)
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+        with:
+          version: "1.7.12"
+          shellcheck: true

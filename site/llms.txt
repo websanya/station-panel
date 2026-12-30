@@ -1,0 +1,29 @@
+# station-panel
+
+> station-panel is a Vue 3 and Legato UI web control panel for rooted Yandex Station speakers, with live hardware controls verified on Midi and Lite 2 plus a 15-model reference catalog, Ceramic and Dusk themes, message queue, voice routing preferences, guarded RGB ring and clock, journals, music verification, and strict CSP.
+
+### Disambiguation and scope
+- Not affiliated with or endorsed by Yandex; codenames cucumber and plum refer to rooted Linux smart speaker hardware.
+- Assumes root shell access already exists on the speaker; ships no rooting guides, firmware dumps, or vendor audio files.
+- Built with Vue 3 and Legato UI; demo.py is an offline loopback demo stand that accepts the password demo.
+- Covers a 15-model hardware catalog, per-speaker message queues, voice routing preferences, guarded ring and clock writes, journals with latency insights, and music playback verification.
+- A Python server.py bound to IPv4 loopback, an 8-directive CSP, scrypt auth, the __Host-station cookie, and SO_BINDTODEVICE are part of the security model.
+- Release version `0.9.0`, last updated `2026-12-30`.
+
+## Project pages
+- [station-panel landing (EN)](https://websanya.github.io/station-panel/): Overview, feature grid, 15-model catalog, install commands, and FAQ
+- [station-panel landing (RU)](https://websanya.github.io/station-panel/ru/): Russian landing page with the full feature overview
+- [Markdown mirror (EN)](https://websanya.github.io/station-panel/index.md): Plain Markdown mirror of the English page
+- [Markdown mirror (RU)](https://websanya.github.io/station-panel/ru/index.md): Plain Markdown mirror of the Russian page
+
+## Source and releases
+
+- [GitHub repository](https://github.com/websanya/station-panel): Vue 3 station-panel frontend, Python demo stand, and the 15-model catalog source
+- [Releases](https://github.com/websanya/station-panel/releases): Packaged station-panel web panel builds and release notes
+- [Security policy](https://github.com/websanya/station-panel/blob/main/SECURITY.md): Threat model, CSP and cookie defaults, and vulnerability reporting
+
+## Related projects
+- [station-suite](https://websanya.github.io/station-suite/): Rust hardware daemon and MCP server for rooted Linux smart speakers (separate repository)
+- [station-suite llms.txt](https://websanya.github.io/station-suite/llms.txt): Facts and scope for station-suite
+- [websanya Open Source Hub](https://websanya.github.io/): Catalog of open-source projects by Alexander Goncharov
+- [Author llms.txt](https://websanya.ru/llms.txt): Canonical author profile

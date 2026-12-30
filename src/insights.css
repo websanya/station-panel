@@ -1,0 +1,135 @@
+.insights,
+.storage,
+.storage-updates,
+.storage-volumes,
+.storage-volume {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.insights,
+.storage { margin-block: 20px }
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.metric-grid .card {
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metric-grid small,
+.metric-grid span {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.metric-grid strong {
+  font-weight: 650;
+  font-size: clamp(20px, 2.4vw, 27px);
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--wl-radius, 14px);
+  background: var(--surface);
+}
+
+.insights table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  text-align: right;
+}
+
+.insights th,
+.insights td {
+  white-space: nowrap;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.insights th {
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.insights th:first-child { text-align: left }
+.insights thead { color: var(--muted); font-size: 12px }
+.insights tbody tr { border-top: 1px solid var(--line) }
+.insights tbody tr:first-child { border-top: 0 }
+
+.insights meter,
+.storage meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+
+.storage { padding: 20px }
+
+.storage h3 {
+  font-weight: 650;
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.storage-volume,
+.storage-volumes {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.storage-meter {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.storage code { overflow-wrap: anywhere }
+.storage-updates { gap: 12px }
+
+@media (max-width: 980px) {
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+@media (max-width: 767px) {
+  .metric-grid { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .metric-grid .card,
+  .storage { padding: 14px }
+  .insights th,
+  .insights td { padding: 10px 12px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insights,
+  .insights *,
+  .storage,
+  .storage * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

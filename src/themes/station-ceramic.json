@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "name": "station-ceramic",
+  "baseTheme": "legato",
+  "mode": "full",
+  "palette": {
+    "background": "#FDFDFC",
+    "surface": "#FFFFFF",
+    "softSurface": "#F3F2EF",
+    "text": "#12161F",
+    "mutedText": "#454C56",
+    "border": "#DCD9D2",
+    "primary": "#C25112",
+    "link": "#9E3C08"
+  },
+  "overrides": {
+    "--wl-action-primary-text": "#FFFFFF",
+    "--wl-action-primary-hover": "#A8430C",
+    "--wl-action-primary-active": "#8F3708",
+    "--wl-bg-hover": "#F7F6F3",
+    "--wl-text-danger": "#A1231B",
+    "--wl-ok-text": "#0B6156",
+    "--wl-accent-soft": "#FEF3E8",
+    "--wl-focus-color": "#9E3C08",
+    "--wl-btn-radius": "11px",
+    "--wl-btn-radius-lg": "11px",
+    "--wl-text-3": "#12161F",
+    "--wl-border-2": "#8E8980"
+  }
+}

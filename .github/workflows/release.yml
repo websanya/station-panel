@@ -1,0 +1,256 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Validate tag and CHANGELOG
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      notes: ${{ steps.notes.outputs.notes }}
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that the tag commit is on origin/main
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "${GITHUB_SHA}" refs/remotes/origin/main
+
+      - name: Validate SemVer tag, versions and release notes
+        id: notes
+        run: |
+          set -euo pipefail
+          re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$'
+          if [[ ! "${GITHUB_REF_NAME}" =~ $re ]]; then
+            echo "::error::tag is not SemVer: ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          ver="${GITHUB_REF_NAME#v}"
+
+          pkg_ver="$(python3 -c "import json; print(json.load(open('package.json', encoding='utf-8'))['version'])")"
+          if [[ "${ver}" != "${pkg_ver}" ]]; then
+            echo "::error::tag version ${ver} != package.json version ${pkg_ver}"
+            exit 1
+          fi
+
+          export REL_VER="${ver}"
+          python3 <<'PY'
+          import ast
+          import os
+          import sys
+
+          ver = os.environ["REL_VER"]
+          tree = ast.parse(open("scripts/build-site.py", encoding="utf-8").read())
+          for node in tree.body:
+              if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "VERSION":
+                  value = node.value
+              elif isinstance(node, ast.Assign) and any(
+                  isinstance(t, ast.Name) and t.id == "VERSION" for t in node.targets
+              ):
+                  value = node.value
+              else:
+                  continue
+              if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                  if value.value != ver:
+                      sys.exit(f"::error::tag version {ver} != build-site.py VERSION {value.value}")
+                  sys.exit(0)
+              sys.exit("::error::VERSION in scripts/build-site.py is not a string literal")
+          sys.exit("::error::VERSION not found in scripts/build-site.py")
+          PY
+
+          awk -v v="${ver}" '
+            /^## / {
+              if (found) exit
+              h = $2; sub(/^\[/, "", h); sub(/\].*$/, "", h); sub(/^v/, "", h)
+              if (h == v) { found = 1; next }
+            }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::no CHANGELOG.md section for ${GITHUB_REF_NAME}"
+            exit 1
+          fi
+          delim="NOTES_$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+          {
+            echo "notes<<${delim}"
+            cat notes.md
+            echo "${delim}"
+          } >> "${GITHUB_OUTPUT}"
+
+  build:
+    name: Build, SBOM and checksums
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies (lifecycle scripts disabled)
+        run: npm ci --ignore-scripts
+
+      - name: Run JS tests
+        run: npm test
+
+      - name: Run Python tests
+        run: python3 -B -m unittest discover -v
+
+      - name: Verify site build
+        run: python3 scripts/build-site.py --check
+
+      - name: Production build
+        run: npm run build
+
+      - name: Stage deterministic runtime archive
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          stage="dist/station-panel-${ver}"
+          rm -rf dist
+          mkdir -p "${stage}"
+          cp -a \
+            server.py operations.py profiles.py demo.py \
+            index.html login.html app.js login.js styles.css assets \
+            station-ops.socket station-ops@.service \
+            station-profiles.socket station-profiles@.service \
+            config.example.json README.md README.ru.md LICENSE CHANGELOG.md \
+            "${stage}/"
+          tar -C dist \
+            --sort=name \
+            --mtime="@0" \
+            --owner=0 \
+            --group=0 \
+            --numeric-owner \
+            -czf "dist/station-panel-${ver}.tar.gz" \
+            "station-panel-${ver}"
+          rm -rf "${stage}"
+
+      - name: Generate deterministic CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          out="dist/station-panel-${ver}.sbom.cdx.json"
+          tmp="$(mktemp)"
+          npm sbom --sbom-format cyclonedx --omit dev > "${tmp}"
+          export TMP_JSON="${tmp}"
+          export OUT_JSON="${out}"
+          python3 <<'PY'
+          import json
+          import os
+          import subprocess
+          import uuid
+          from datetime import datetime, timezone
+
+          data = json.load(open(os.environ["TMP_JSON"], encoding="utf-8"))
+
+          sha = os.environ["GITHUB_SHA"]
+          ns = uuid.uuid5(
+              uuid.NAMESPACE_URL,
+              f"https://github.com/websanya/station-panel/commit/{sha}",
+          )
+          data["serialNumber"] = f"urn:uuid:{ns}"
+
+          iso = subprocess.run(
+              ["git", "show", "-s", "--format=%cI", "HEAD"],
+              capture_output=True,
+              text=True,
+              check=True,
+          ).stdout.strip()
+          ts = datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          data["metadata"]["timestamp"] = ts
+
+          with open(os.environ["OUT_JSON"], "w", encoding="utf-8") as f:
+              json.dump(data, f, sort_keys=True, indent=2)
+              f.write("\n")
+          PY
+          rm -f "${tmp}"
+
+      - name: Compute SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          ( cd dist && sha256sum -- ./*.tar.gz ./*.sbom.cdx.json > SHA256SUMS.txt )
+
+      - name: Upload release-dist artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-dist
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Attest and publish
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download release-dist artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: dist
+
+      - name: Verify checksums
+        run: |
+          set -euo pipefail
+          ( cd dist && sha256sum -c SHA256SUMS.txt )
+
+      - name: Attest build provenance (SLSA)
+        if: github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ needs.validate.outputs.notes }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${NOTES}" > notes.md
+          flags=()
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --repo "${GH_REPO}" --verify-tag \
+            --title "${GITHUB_REF_NAME}" --notes-file notes.md "${flags[@]}"
+          rm -f notes.md
