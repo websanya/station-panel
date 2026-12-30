@@ -285,6 +285,37 @@ class PanelTest(unittest.TestCase):
         self.assertIn("default-src 'none'", res.getheader("Content-Security-Policy", ""))
         self.assertEqual(body, b"")
 
+    def test_known_model_codename_only(self):
+        self.assertEqual(server.device_info({"model":"bergamot","nightlight_ack":"rgb-v1",
+                                             "active_ring_priority":0}),{"model":"bergamot"})
+        self.assertEqual(server.device_info({"model":"BERGAMOT"}),{"model":"bergamot"})
+        self.assertEqual(server.device_info({"model":"not-a-model"}),{})
+        self.assertEqual(server.device_info({"model":7}),{})
+
+    def test_wake_word_validation_and_fleet(self):
+        salt = secrets.token_hex(16)
+        digest = server.password_hash(self.password, salt)
+        def parsed(stations):
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)/"panel.json"
+                path.write_text(json.dumps(dict(host="panel.example",port=8080,salt=salt,
+                                                hash=digest,stations=stations)))
+                path.chmod(0o600)
+                return server.config(path)
+        peer = dict(label="One",address="192.168.1.2",interface="wg-test",port=18121,
+                    hardware_port=18120,bearer=secrets.token_urlsafe(36))
+        self.assertEqual(parsed(dict(a=dict(peer,wake_word=" Алиса ")))["stations"]["a"]["wake_word"]," Алиса ")
+        for bad in ("","x"*25,"bad\nword",123):
+            with self.assertRaises(ValueError):
+                parsed(dict(a=dict(peer,wake_word=bad)))
+        self.login()
+        with patch.object(self.http,"cfg",dict(self.http.cfg,stations=dict(
+                a=dict(self.http.cfg["stations"]["a"],wake_word="  Яндекс  "),
+                b=dict(label="Two")))):
+            self.assertEqual(json.loads(self.call("/fleet",{})),
+                             [{"id":"a","label":"One","enabled":True,"wake_word":"Яндекс"},
+                              {"id":"b","label":"Two","enabled":False}])
+
 
 if __name__ == "__main__":
     unittest.main()

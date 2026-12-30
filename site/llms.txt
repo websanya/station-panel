@@ -8,7 +8,7 @@
 - Built with Vue 3 and Legato UI; demo.py is an offline loopback demo stand that accepts the password demo.
 - Covers a 15-model hardware catalog, per-speaker message queues, voice routing preferences, guarded ring and clock writes, journals with latency insights, and music playback verification.
 - A Python server.py bound to IPv4 loopback, an 8-directive CSP, scrypt auth, the __Host-station cookie, and SO_BINDTODEVICE are part of the security model.
-- Release version `0.9.0`, last updated `2026-12-30`.
+- Release version `0.9.1`, last updated `2026-12-30`.
 
 ## Project pages
 - [station-panel landing (EN)](https://websanya.github.io/station-panel/): Overview, feature grid, 15-model catalog, install commands, and FAQ

@@ -198,6 +198,7 @@ if __name__ == "__main__":
     labels = dict(midi="Миди", lite2="Лайт 2", office="Кабинет", offline="Кухня")
     devices = {k: dict(label=v, key=k, address=None) for k, v in labels.items()}
     devices["spare"] = dict(label="Запасная")
+    devices["lite2"]["wake_word"] = "Яндекс"
     cfg = dict(salt=salt, hash=server.password_hash("demo", salt), stations=devices)
     with server.PanelServer(("127.0.0.1", 0), DemoPanel, cfg) as http:
         cfg["host"] = "127.0.0.1:" + str(http.server_port)

@@ -136,3 +136,65 @@ class OperationsTest(unittest.TestCase):
         self.rpc.return_value='{"pending":true,"ok":true}'
         with self.assertRaisesRegex(ValueError,"unconfirmed"):
             self.call("light",mode="off")
+
+    def test_rpc_deadline_budget(self):
+        self.rpc.return_value="Температура: -14°C"
+        with patch.object(ops.time,"monotonic",side_effect=[0.0,0.0,ops.RPC_BUDGET_SECS]):
+            with self.assertRaisesRegex(ValueError,"unavailable"):
+                self.call("clock",mode="weather",degrees="",minutes="1")
+        self.assertEqual(self.rpc.call_count,1)
+        self.assertEqual(self.rpc.call_args.args[2],"weather_details")
+        with patch.object(ops.time,"monotonic",side_effect=[0.0,1.8,2.0]):
+            with patch.object(ops,"call",side_effect=["Температура: -14°C",'{"ok":true}']) as fake:
+                ops.handle(dict(action="clock",station="a",mode="weather",degrees="",minutes="10"),
+                           ["a","b"],self.path,self.config,self.policy)
+        self.assertEqual(fake.call_count,2)
+        self.assertAlmostEqual(fake.call_args_list[0].kwargs["timeout"],4.2)
+        self.assertAlmostEqual(fake.call_args_list[1].kwargs["timeout"],4.0)
+        with self.assertRaisesRegex(ValueError,"unavailable"):
+            ops.call(self.config,"a","station_control",{},timeout=0.1)
+
+    def test_configured_units_and_services(self):
+        with patch.dict("os.environ",{},clear=True):
+            self.assertEqual(ops.configured_units(dict(self.config)),ops.DEFAULT_UNITS)
+            self.assertEqual(ops.configured_units(dict(self.config,panel_units=["a"," b "])),("a","b"))
+            for bad in ([],"a",["a","a"],["x"*65],["a","bad/unit"],["--help"]):
+                with self.assertRaisesRegex(ValueError,"unavailable"):
+                    ops.configured_units(dict(self.config,panel_units=bad))
+        with patch.dict("os.environ",{"STATION_UNITS":"a.service, b"}):
+            self.assertEqual(ops.configured_units(dict(self.config,panel_units=["nope"])),("a","b"))
+        for bad in ("","bad/unit","--help","a,a","a,a.service",",".join(str(i) for i in range(17)),"a,"+"x"*65):
+            with patch.dict("os.environ",{"STATION_UNITS":bad}):
+                with self.assertRaisesRegex(ValueError,"unavailable"):
+                    ops.configured_units(dict(self.config))
+        out = Mock(stdout="Id=a.service\nLoadState=loaded\nActiveState=active\n\n"
+                       "Id=b.service\nLoadState=loaded\nActiveState=inactive\n")
+        with patch.object(ops.subprocess,"run",return_value=out) as run:
+            self.assertEqual(ops.service_states(("a","b")),{"services":{"a":"active","b":"inactive"}})
+            self.assertEqual(run.call_args.args[0],["/usr/bin/systemctl","show","-p","Id,LoadState,ActiveState",
+                                                    "a.service","b.service"])
+
+    def test_pager_enabled_flag(self):
+        with patch.dict("os.environ",{"STATION_PAGER_ENABLED":"1"}):
+            self.assertEqual(self.call("pager")["contacts"],{"desk":"Desk"})
+            self.rpc.return_value="sent"
+            self.call("pager_send",recipient="desk",text="ok")
+            self.assertEqual(self.rpc.call_args.args[2],"pager_send")
+        with patch.dict("os.environ",{"STATION_PAGER_ENABLED":"0","TELEGRAM_BOT_TOKEN":"test"}):
+            self.assertEqual(self.call("pager")["contacts"],{})
+            with self.assertRaisesRegex(ValueError,"forbidden"):
+                self.call("pager_send",recipient="desk",text="ok")
+        with patch.dict("os.environ",{"STATION_PAGER_ENABLED":"yes"}):
+            with self.assertRaisesRegex(ValueError,"unavailable"):
+                self.call("pager")
+        with patch.dict("os.environ",{"TELEGRAM_BOT_TOKEN":"test"}):
+            disabled=dict(self.config,pager_enabled=False)
+            self.assertEqual(ops.handle(dict(action="pager",station="a"),["a","b"],self.path,
+                                        disabled,self.policy,self.rpc)["contacts"],{})
+            with self.assertRaisesRegex(ValueError,"forbidden"):
+                ops.handle(dict(action="pager_send",station="a",recipient="desk",text="ok"),
+                           ["a","b"],self.path,disabled,self.policy,self.rpc)
+        with patch.dict("os.environ",{"TELEGRAM_BOT_TOKEN":"test"}):
+            with self.assertRaisesRegex(ValueError,"unavailable"):
+                ops.handle(dict(action="pager",station="a"),["a","b"],self.path,
+                           dict(self.config,pager_enabled="0"),self.policy,self.rpc)

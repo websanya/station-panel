@@ -6,6 +6,7 @@
   "stations": {
     "living_midi": {
       "label": "Living Room Midi",
+      "wake_word": "Алиса",
       "address": "192.168.10.2",
       "interface": "wg0",
       "port": 18121,

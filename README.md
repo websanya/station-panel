@@ -14,23 +14,23 @@ In "Voice and sound" choose who answers general questions, how detailed the Chat
 
 Volume is set as a percentage of the mixer Master. Alisa has her own scale. On Midi you can connect or disconnect headphones if they are already paired and listed in the device profile. The panel shows the Bluetooth connection state. Where the sound is audible at a given moment can only be checked in the room.
 
-In "Ring and clock" pick a color and brightness for 5–300 seconds or a warm "Sunrise" for 30–300 seconds. "Sunrise" starts only on a free ring. If the stock animation delays showing the solid color, the wait counts toward the lit time. On restart the service compares the frame with the saved color and removes a matching light. A foreign frame stays on the ring.
+In "Light and clock" pick a color and brightness for 5–300 seconds or a warm "Sunrise" for 30–300 seconds. "Sunrise" starts only on a free ring. If the stock animation delays showing the solid color, the wait counts toward the lit time. On restart the service compares the frame with the saved color and removes a matching light. A foreign frame stays on the ring.
 
 The clock can show the outdoor temperature or a manual value from −60 to +60 °C. The display time limits how long the temperature alternates with the clock. The timer and the stock indication take priority. The next weather update can replace the value earlier. "Plain clock" removes the temperature until the next update.
 
-"Statistics" counts latency from the start of the request to passing the answer to the speaker. The median and the 95th percentile count only answers with a known latency. Silence and interruptions are shown separately. The "Load earlier" button extends the period from the local journal. The dialog joins the calculation when its beginning loads.
+"Statistics and music" counts latency from the start of the request to passing the answer to the speaker. The median and the 95th percentile count only answers with a known latency. Silence and interruptions are shown separately. The "Load earlier" button extends the period from the local journal. The dialog joins the calculation when its beginning loads.
 
-In "Music" you see the request, the player command, and the track name if it came in the answer. The "Player confirmed the stream" mark appears when the speaker reports playing the same stream within 90 seconds after the command. The confirmation belongs to the latest run. If the player sends no next message, the sent-command mark stays. The history does not cover playback that bypasses the bridge.
+In "Statistics and music" the Music section shows the request, the player command, and the track name if it came in the answer. The "Player confirmed the stream" mark appears when the speaker reports playing the same stream within 90 seconds after the command. The confirmation belongs to the latest run. If the player sends no next message, the sent-command mark stays. The history does not cover playback that bypasses the bridge.
 
-In "Services" you see how much space is left for programs and updates. The free space is read from the device UBIFS partition. Versions are compared with the catalog shipped with the panel. Installing updates from the browser is unavailable.
+In "Services and storage" you see how much space is left for programs and updates. The free space is read from the device UBIFS partition. Versions are compared with the catalog shipped with the panel. Installing updates from the browser is unavailable.
 
 ## Controls from 0.8.0
 
-- In "Controls" you can turn on the night light for 15, 30, or 60 minutes and turn it off earlier. Check the speaker name and confirm the command. If the device did not confirm the mode change, the panel warns about it.
+- In "Light and clock" under "Speaker" you can turn on the legacy night light for 15, 30, or 60 minutes and turn it off earlier. Check the speaker name and confirm the command. If the device did not confirm the mode change, the panel warns about it.
 - In "Reminders" the time is set by the browser clock. The new reminder goes to the selected speaker. You can finish it or postpone it by 10, 30, or 60 minutes from now. The Adult profile also sees shared reminders. Changing a shared reminder affects all its receivers.
-- "Pager" shows the shared unread message list for adults. Reading the list does not change the marks. Sending needs a bot and receivers in Station Companion.
+- "Pager" shows the shared unread message list for adults. Reading the list does not change the marks. Sending needs a bot and receivers in [Station Companion](https://github.com/websanya/station-suite).
 - In "News" an adult can disable a source or mark it "18+". Changes apply to all speakers. The source list is set by the Station Companion administrator.
-- "Services" shows whether the bridge, the device service, and the server services run. Service start control stays on the server.
+- "Services and storage" shows whether the bridge, the device service, and the server services run. Service start control stays on the server.
 
 ## Profiles
 
@@ -40,7 +40,7 @@ Profiles live in Station Companion. The Child profile limits access to radio, ne
 
 ## Journals
 
-Open "Journals" for the speaker you need. In "Replies" the question and answer appear together. The route, the time to answer, and the playback state sit next to them. The panel shows the answer passed to the speaker. If the text was not recorded, a mark appears next to the question. The intermediate answer and the spoken text appear separately when they differ from the answer.
+Open "Journals" for the speaker you need. In "Turns and logs" the question and answer appear together. The route, the time to answer, and the playback state sit next to them. The panel shows the answer passed to the speaker. If the text was not recorded, a mark appears next to the question. The intermediate answer and the spoken text appear separately when they differ from the answer.
 
 For new requests bridge 0.8.0 records the routing decision reason and the stage durations. "Before recognition" covers the phrase itself. "Model and tools" includes web search. "Speech preparation" shows waiting for the speech data. "Audio length" is computed from the sound packets passed on. Player events confirm playback separately. Stages can overlap. In old records the panel keeps only the known values.
 
@@ -56,7 +56,7 @@ The bridge reads files on the speaker. Without a connection the journal is unava
 
 | Action | What happens |
 | --- | --- |
-| Snooze a message | The speaker saves the text. The ring lights briefly when free. |
+| Queue a message | The speaker saves the text. The ring lights briefly when free. |
 | "Find in background what movies are on today" | ChatGPT gets the question for a web search. The music keeps playing. |
 | "What's new?" | The speaker reads the last unread notification or reports that the search continues. With an empty queue the normal route runs. |
 | "Read the messages" or "Read the search results" | The speaker picks only the requested record type. |
@@ -92,6 +92,8 @@ Set `host` without a scheme, a local `port`, a random `salt` of at least 16 byte
 
 In the `stations` object the key is the speaker identifier. The `label` field sets the interface name. A card with only a name stays disabled. For a connection set a private IPv4 in `address`, the server VPN interface in `interface`, the bridge port in `port`, and a random key in `bearer`. You can add `hardware_port` for device state.
 
+An optional `wake_word` per station holds 1 to 24 characters with no control characters. When the field is omitted, the voice hint on the page shows `Алиса`. Upgraded installs whose stations use the Yandex wake word, previously hardcoded to `lite2`, must set `"wake_word": "Яндекс"` in `panel.json`.
+
 The bridge accepts `POST /v1/inbox` from the server. In its private settings `listen` holds the speaker address and port, `peer` sets the server address, and `interface` names the speaker VPN interface. The `bearer` key must match on both sides. Use at least 32 random bytes in base64url encoding.
 
 The panel is built for one administrator. The password opens all connected speakers. The session lives in a cookie named `__Host-station`. The session lasts eight hours and ends on logout or process restart. A search question goes to the provider. Do not enter personal data.
@@ -100,9 +102,9 @@ The panel is built for one administrator. The password opens all connected speak
 
 Voice and sound needs bridge 0.9.0 with the queue enabled in hybrid ChatGPT mode. Requests to `POST /v1/preferences` go through the same private channel as the queue. The bridge stores settings in `preferences.json` next to `panel.json` with mode `0600`. If another window changed the record, re-read the settings before retrying. No separate port needs to be open.
 
-Ring and clock needs `hardware_port` and an updated `operations.py`. Color and sunrise work only with `panel_ring=guarded-v1` in the `station-hw` response. Service 0.9.0 needs the private directory `/run/station-ring` to write the current color. On a read error the service blocks new commands until the next successful comparison. The old night light stays in the "Controls" section.
+Light and clock needs `hardware_port` and an updated `operations.py`. Color and sunrise work only with `panel_ring=guarded-v1` in the `station-hw` response. Service 0.9.0 needs the private directory `/run/station-ring` to write the current color. On a read error the service blocks new commands until the next successful comparison. The old night light stays in "Light and clock" on the "Speaker" tab.
 
-Journals need the station `quasar-bridge` with `POST /v1/logs` support (from version 0.7.1). It uses the same private channel and key as the queue. For "Replies" enable the local journal at `/data/opt/quasar-bridge/private/conversations.jsonl`. Do not expose the speaker port to the internet.
+Journals need the station [quasar-bridge](https://github.com/websanya/quasar-bridge) with `POST /v1/logs` support (from version 0.7.1). It uses the same private channel and key as the queue. For "Turns and logs" enable the local journal at `/data/opt/quasar-bridge/private/conversations.jsonl`. Do not expose the speaker port to the internet.
 
 Profiles need a working Station Companion database with records in `station_profiles`. The panel creates no tables and assigns no default profile.
 
@@ -113,7 +115,9 @@ Profiles need a working Station Companion database with records in `station_prof
 
 ## Control wiring
 
-The panel sends commands over a local socket. Only the handlers need database and Station Companion key access. Install `operations.py`, `station-ops.socket`, and `station-ops@.service`. Check the path in `ExecStart`. Create the system account `station-ops` without login. In `operations.env` set the `STATION_DB` paths, `STATION_NEWS_POLICY`, and the `STATION_ALIASES` list of allowed identifiers, comma separated. The handler gets the Station Companion settings file through `LoadCredential`. Pass the key for service requests to the handler through a protected environment file. Do not pass the key to the web process.
+The panel sends commands over a local socket. Only the handlers need database and Station Companion key access. Install `operations.py`, `station-ops.socket`, and `station-ops@.service`. Check the path in `ExecStart`. Create the system account `station-ops` without login. In `operations.env` set the `STATION_DB` paths, `STATION_NEWS_POLICY`, and the `STATION_ALIASES` list of allowed identifiers, comma separated. The handler gets the Station Companion settings file through `LoadCredential`. Pass `COMPANION_MCP_TOKEN` to `station-ops@.service` through a protected environment file, never to the web process.
+
+Set `STATION_PAGER_ENABLED` to `0` or `1` to override the legacy check for `TELEGRAM_BOT_TOKEN`. The `station-ops@.service` unit unsets `TELEGRAM_BOT_TOKEN`, `RSS_BRIDGE_TOKEN`, and `STATION_HW_TOKEN` through `UnsetEnvironment=`, which applies after `EnvironmentFile=`. An install that relied on `TELEGRAM_BOT_TOKEN` to enable pager sending must therefore set `STATION_PAGER_ENABLED=1` in `operations.env`. Set `STATION_UNITS` to a comma-separated list of 1 to 16 systemd unit names without the `.service` suffix (default `station-panel,station-companion-mcp`); one trailing `.service` is stripped automatically. An install that wants `tonearm` and `tg-mtproto-rss` in the service list must set `STATION_UNITS=station-panel,station-companion-mcp,tonearm,tg-mtproto-rss` in `operations.env`. The `panel_units` list lives in `companion.toml` (`STATION_CONFIG`), not in `panel.json`.
 
 Allow the handler to write only to the SQLite database directory and a separate policy directory through `ReadWritePaths`. After a restart check that both processes can reach the database and its helper files. Note that `StateDirectory` can change the group and permissions at start. In `IPAddressAllow` and `RestrictNetworkInterfaces` allow the local connection to the Station Companion address.
 
@@ -127,12 +131,12 @@ After the build run `npm test` and `python3 -B -m unittest`. For the browser che
 
 1. Enter a wrong password, then sign in. Switch the appearance and reload the page.
 2. Start a message on the first speaker. Switch to the second, ask a background search question, and return to the draft. The text and the mode must stay with their speakers.
-3. Snooze a message, mark it read, and find it in history. Decline the delete, then confirm it. Cancel the background search.
+3. Queue a message, mark it read, and find it in history. Decline the delete, then confirm it. Cancel the background search.
 4. Enter `[409]` to fake a full queue. After the error the text must stay in the field. Unavailable and unconnected speakers have no send forms.
 5. Compare the readings in the shared summary and at the selected speaker. On a narrow screen only the speaker list scrolls. Sign out and reload the page. The panel must ask for login again.
 6. After signing in pick another profile and switch speakers before confirming. Return, apply the new profile, and check that the second speaker kept its previous one.
-7. In "Replies" the question about the museum and the answer must appear together, even if the first page holds only service events. Find the answer by the word "seven". The question must stay visible. Clear the search, load older replies, and turn on "All events". Go to bridge errors and switch speakers. The first speaker's records must disappear.
-8. In "Statistics" open "Music". The request "Play jazz" must have a player confirmation. "Errors" shows a separate question about the time.
+7. In "Turns and logs" the question about the museum and the answer must appear together, even if the first page holds only service events. Find the answer by the word "seven". The question must stay visible. Clear the search, load older replies, and turn on "All events". Go to bridge errors and switch speakers. The first speaker's records must disappear.
+8. In "Statistics and music" open "Music". The request "Play jazz" must have a player confirmation. "Errors" shows a separate question about the time.
 9. Pick another route and confirm it. Check that the second speaker's choice stayed the same. Start a lighting setup and switch speakers before confirming. On the second speaker with the old device service the color change is unavailable.
 
 ## Scope and license
