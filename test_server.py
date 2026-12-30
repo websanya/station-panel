@@ -15,6 +15,12 @@ import server
 class PanelTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls._temp_built = []
+        for name in ("app.js", "login.js", "styles.css"):
+            path = server.ROOT / name
+            if not path.exists():
+                path.write_bytes(b"/* test */\n")
+                cls._temp_built.append(path)
         cls.password = secrets.token_urlsafe(27)
         salt = secrets.token_hex(16)
         cfg = dict(host="panel.example", salt=salt, hash=server.password_hash(cls.password, salt),
@@ -27,6 +33,8 @@ class PanelTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.http.shutdown()
         cls.http.server_close()
+        for path in cls._temp_built:
+            path.unlink(missing_ok=True)
 
     def setUp(self):
         self.http.transport = Mock(return_value=(200, {"items": []}))
