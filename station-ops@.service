@@ -9,6 +9,7 @@ LoadCredential=companion.toml:/etc/station-companion/companion.toml
 Environment=STATION_CONFIG=%d/companion.toml
 InaccessiblePaths=-/run/docker.sock -/run/systemd/private -/run/containerd -/etc/station-companion
 EnvironmentFile=/etc/station-panel/operations.env
+UnsetEnvironment=TELEGRAM_BOT_TOKEN RSS_BRIDGE_TOKEN STATION_HW_TOKEN
 ExecStart=/usr/bin/python3 -IB /opt/station-panel/operations.py
 StandardInput=socket
 StandardOutput=socket

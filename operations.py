@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 
 ACTIONS = {
@@ -24,7 +25,10 @@ ACTIONS = {
     "ring": ("color","brightness","effect","seconds"),
     "clock": ("mode","degrees","minutes"),
 }
-UNITS = ("station-panel", "station-companion-mcp", "tonearm", "tg-mtproto-rss")
+RPC_BUDGET_SECS = 6.0
+MIN_RPC_SECS = 0.5
+DEFAULT_UNITS = ("station-panel", "station-companion-mcp")
+UNIT_RE = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9@_.-]{0,63}")
 WRITABLE = {"reminders": ("status", "remind_at_utc", "fired_at_utc"), "pager_messages": ("status",)}
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -55,11 +59,37 @@ def text(value, limit):
     return value
 
 
-def service_states():
+def configured_units(cfg):
+    raw = os.environ.get("STATION_UNITS")
+    if raw is not None:
+        items = [unit.strip().removesuffix(".service") for unit in raw.split(",")]
+    elif cfg.get("panel_units") is not None:
+        raw_list = cfg["panel_units"]
+        expect(isinstance(raw_list, list) and all(isinstance(x, str) for x in raw_list), "unavailable")
+        items = [unit.strip().removesuffix(".service") for unit in raw_list]
+    else:
+        return DEFAULT_UNITS
+    expect(1 <= len(items) <= 16 and all(UNIT_RE.fullmatch(unit) for unit in items)
+           and len(set(items)) == len(items), "unavailable")
+    return tuple(items)
+
+
+def pager_enabled(cfg):
+    flag = os.environ.get("STATION_PAGER_ENABLED", "")
+    if flag != "":
+        expect(flag in ("0", "1"), "unavailable")
+        return flag == "1"
+    if "pager_enabled" in cfg:
+        expect(type(cfg["pager_enabled"]) is bool, "unavailable")
+        return cfg["pager_enabled"]
+    return bool(os.environ.get(cfg.get("telegram_bot_token_env", "TELEGRAM_BOT_TOKEN")))
+
+
+def service_states(units):
     args = ["/usr/bin/systemctl", "show", "-p", "Id,LoadState,ActiveState"]
-    result = subprocess.run(args + [unit + ".service" for unit in UNITS], env={"LC_ALL": "C"},
+    result = subprocess.run(args + [unit + ".service" for unit in units], env={"LC_ALL": "C"},
                             capture_output=True, timeout=2, text=True)
-    states = {name: "unknown" for name in UNITS}
+    states = {name: "unknown" for name in units}
     for block in result.stdout.strip().split("\n\n"):
         fields = dict(line.split("=", 1) for line in block.splitlines() if "=" in line)
         name = fields.get("Id", "").removesuffix(".service")
@@ -68,16 +98,24 @@ def service_states():
     return {"services": states}
 
 
-def call(cfg, station, name, args):
+def call(cfg, station, name, args, timeout=5.0):
+    expect(timeout >= MIN_RPC_SECS, "unavailable")
+    end = time.monotonic() + timeout
     host, port = cfg["listen"].rsplit(":", 1)
-    peer = http.client.HTTPConnection(host, int(port), timeout=5)
+    peer = http.client.HTTPConnection(host, int(port), timeout=timeout)
     body = dict(jsonrpc="2.0", id=1, method="tools/call", params=dict(name=name, arguments=args))
     try:
         peer.request("POST", "/mcp/" + station, json.dumps(body).encode(), {
             "Content-Type": "application/json", "Authorization": "Bearer " + os.environ["COMPANION_MCP_TOKEN"]})
         res = peer.getresponse()
         expect(res.status == 200, "unavailable")
-        data = json.loads(res.read(65537))
+        rem = end - time.monotonic()
+        expect(rem > 0, "unavailable")
+        if peer.sock is not None:
+            peer.sock.settimeout(rem)
+        raw = res.read(65537)
+        expect(time.monotonic() <= end, "unavailable")
+        data = json.loads(raw)
         result = data["result"]
         expect(data.get("id") == 1 and result.get("isError") is False, "unconfirmed")
         return result["content"][0]["text"]
@@ -196,8 +234,15 @@ def display_command(data, cfg, station, rpc):
                 priority="weather", ttl_secs=int(data["minutes"]) * 60)
 
 
-def handle(data, aliases, path, cfg, policy, rpc=call):
+def handle(data, aliases, path, cfg, policy, rpc=None):
     expect(isinstance(data, dict) and all(isinstance(v,str) for v in data.values()))
+    deadline = time.monotonic() + RPC_BUDGET_SECS
+
+    def bounded_rpc(c, s, n, a):
+        remaining = deadline - time.monotonic()
+        expect(remaining >= MIN_RPC_SECS, "unavailable")
+        return call(c, s, n, a, timeout=min(5.0, remaining)) if rpc is None else rpc(c, s, n, a)
+
     action, station = data.get("action"), data.get("station")
     expect(action in ACTIONS and set(data) == {"action","station",*ACTIONS[action]})
     expect(station in aliases and station in cfg["station_hw_urls"] and station != "all"
@@ -205,10 +250,10 @@ def handle(data, aliases, path, cfg, policy, rpc=call):
     if "id" in data:
         expect(re.fullmatch("[1-9][0-9]{0,17}", data["id"]))
     if action == "services":
-        return service_states()
+        return service_states(configured_units(cfg))
     if action in ("ring","clock"):
-        cmd = display_command(data, cfg, station, rpc)
-        ack = json.loads(rpc(cfg, station, "station_control", {"command":cmd,"station":station}))
+        cmd = display_command(data, cfg, station, bounded_rpc)
+        ack = json.loads(bounded_rpc(cfg, station, "station_control", {"command":cmd,"station":station}))
         expect(isinstance(ack,dict), "unconfirmed")
         if cmd["type"] == "led" and ack.get("pending") is True:
             return dict(ok=False, pending=True)
@@ -218,7 +263,7 @@ def handle(data, aliases, path, cfg, policy, rpc=call):
         expect(data["mode"] in ("off","15","30","60"))
         seconds = 0 if data["mode"] == "off" else int(data["mode"]) * 60
         cmd = dict(type="nightlight",enable=seconds>0,duration_secs=seconds)
-        ack = json.loads(rpc(cfg, station, "station_control", {"command":cmd,"station":station}))
+        ack = json.loads(bounded_rpc(cfg, station, "station_control", {"command":cmd,"station":station}))
         expect(ack.get("ok") is True and ack.get("pending",False) is False, "unconfirmed")
         return {"ok":True}
 
@@ -237,7 +282,7 @@ def handle(data, aliases, path, cfg, policy, rpc=call):
         if action in ("feeds","feed_set"):
             return feeds(data,cfg,policy)
         contacts = {c["alias"]:c["display_name"] for c in cfg.get("contacts",[]) if c.get("alias")}
-        enabled = bool(os.environ.get(cfg.get("telegram_bot_token_env","TELEGRAM_BOT_TOKEN")))
+        enabled = pager_enabled(cfg)
         if action == "pager":
             rows = db.execute("SELECT id,sender_name,text,created_at FROM pager_messages "
                               "WHERE status='unread' ORDER BY id LIMIT 100")
@@ -247,7 +292,7 @@ def handle(data, aliases, path, cfg, policy, rpc=call):
             expect(cursor.rowcount == 1,"conflict")
         elif action == "pager_send":
             expect(enabled and data["recipient"] in contacts,"forbidden")
-            result = rpc(cfg,station,"pager_send",dict(alias=data["recipient"], text=text(data["text"],650)))
+            result = bounded_rpc(cfg,station,"pager_send",dict(alias=data["recipient"], text=text(data["text"],650)))
             expect(result == "sent","unconfirmed")
         else:
             raise ValueError("invalid")

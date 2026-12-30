@@ -59,6 +59,10 @@ def config(path):
     for key, device in c["stations"].items():
         if not re.fullmatch(r"[a-z0-9_-]{1,40}", key) or not device["label"]:
             raise ValueError("invalid station")
+        if "wake_word" in device:
+            w = device["wake_word"]
+            if not isinstance(w, str) or not 1 <= len(w.strip()) <= 24 or re.search(r"[\x00-\x1f\x7f]", w):
+                raise ValueError("invalid wake word")
         if "address" in device:
             if not re.fullmatch(r"[a-zA-Z0-9._-]{1,15}", device["interface"]):
                 raise ValueError("private interface required")
@@ -94,14 +98,18 @@ RELEASES = {
     "cucumber": {"bridge": "0.9.0", "hardware": "0.9.0"},
     "plum": {"bridge": "0.9.0", "hardware": "0.9.0"},
 }
+KNOWN_MODELS = frozenset((*RELEASES, *MODEL_IDS, "micro", "blackthorn", "yndx-0004", "station-mini2",
+                          "bergamot", "pickle", "orion", "yandexstation_2", "tulip-d1", "mango", "mt8167"))
 SETTINGS = {"preferences", "set_preferences", "audio_status", "set_volume", "set_output"}
 
 
 def device_info(info):
-    model = info.get("model")
-    model = model if isinstance(model, str) and model in RELEASES else "unknown"
-    if model == "unknown":
+    raw = info.get("model")
+    if not isinstance(raw, str):
         return {}
+    model = raw.lower()
+    if model not in RELEASES:
+        return {"model": model} if model in KNOWN_MODELS else {}
     result = dict(model=model, releases=RELEASES[model])
     for name in ("active_clock_priority", "active_ring_priority", "uptime_secs"):
         if type(info.get(name)) is int and 0 <= info[name] < 2**53:
@@ -383,7 +391,13 @@ class Panel(http.server.BaseHTTPRequestHandler):
             self.server.sessions.drop(session)
             return self.reply(200,{},cookie="")
         if self.path == "/fleet":
-            return self.reply(200,[dict(id=k,label=v["label"],enabled="address" in v) for k,v in cfg["stations"].items()])
+            rows = []
+            for k,v in cfg["stations"].items():
+                row = dict(id=k,label=v["label"],enabled="address" in v)
+                if "wake_word" in v:
+                    row["wake_word"] = v["wake_word"].strip()
+                rows.append(row)
+            return self.reply(200,rows)
         if self.path != "/api":
             return self.reply(404)
         if body.get("action") in CONTROLS:

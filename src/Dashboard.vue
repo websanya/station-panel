@@ -156,6 +156,7 @@ watch(lang, tickClock)
 const count = device => device.snapshot?.items?.filter(unread).length || 0
 const pillUnread = computed(() => d.value ? count(d.value) : 0)
 const status = device => !device.enabled ? tr('Не подключена', 'Not connected') : !device.snapshot ? tr('Подключение', 'Connecting') : device.snapshot.online ? tr('В сети', 'Online') : tr('Нет связи', 'Offline')
+const wakeWord = computed(() => d.value?.wake_word || 'Алиса')
 
 const modelOverrides = ref({})
 const activeModel = computed(() => getModel(resolveSpeakerModel(d.value, modelOverrides.value)))
@@ -477,8 +478,8 @@ onUnmounted(() => {
             </ul>
           </section>
 
-          <p v-if="lang === 'en'" class="help voice">Say «{{ d.id === 'lite2' ? 'Яндекс' : 'Алиса' }}, что нового?» (what is new?) or «Прочитай уведомления» (read the notifications). To clear an entry, say «Отметь как прочитанное» (mark as read).</p>
-          <p v-else class="help voice">Скажите «{{ d.id === 'lite2' ? 'Яндекс' : 'Алиса' }}, что нового?» или «Прочитай уведомления». Чтобы убрать запись из входящих, скажите «Отметь как прочитанное».</p>
+          <p v-if="lang === 'en'" class="help voice">Say «{{ wakeWord }}, что нового?» (what is new?) or «Прочитай уведомления» (read the notifications). To clear an entry, say «Отметь как прочитанное» (mark as read).</p>
+          <p v-else class="help voice">Скажите «{{ wakeWord }}, что нового?» или «Прочитай уведомления». Чтобы убрать запись из входящих, скажите «Отметь как прочитанное».</p>
         </template>
 
         <div v-else class="card placeholder placeholder-offline">
