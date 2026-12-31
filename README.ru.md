@@ -147,4 +147,6 @@ npm run build
 
 - [English README](README.md)
 - [Страница проекта](https://websanya.github.io/station-panel/ru/)
-- [station-suite](https://github.com/websanya/station-suite)
+- [station-suite](https://websanya.github.io/station-suite/ru/) (Rust-демон железа и MCP-сервер)
+- [tonearm](https://websanya.github.io/tonearm/ru/) (headless-демон Apple Music с потоками `/live.mp3` и `/live.flac`)
+- [tg-mtproto-rss](https://websanya.github.io/tg-mtproto-rss/ru/) (пассивный мост MTProto в RSS 2.0)

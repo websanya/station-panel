@@ -786,6 +786,10 @@ def render_llms() -> str:
 ## Related projects
 - [station-suite]({RELATED_EN}): Rust hardware daemon and MCP server for rooted Linux smart speakers (separate repository)
 - [station-suite llms.txt]({RELATED_EN}llms.txt): Facts and scope for station-suite
+- [tonearm]({ORIGIN}/tonearm/): Headless Rust Apple Music daemon with /live.mp3 and /live.flac streams (sink PCM), REST/SSE, and MCP
+- [tonearm llms.txt]({ORIGIN}/tonearm/llms.txt): Facts and scope for tonearm
+- [tg-mtproto-rss]({ORIGIN}/tg-mtproto-rss/): Passive Rust MTProto Telegram-to-RSS 2.0 bridge
+- [tg-mtproto-rss llms.txt]({ORIGIN}/tg-mtproto-rss/llms.txt): Facts and scope for tg-mtproto-rss
 - [websanya Open Source Hub]({ORIGIN}/): Catalog of open-source projects by Alexander Goncharov
 - [Author llms.txt](https://websanya.ru/llms.txt): Canonical author profile
 """
