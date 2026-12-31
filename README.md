@@ -147,4 +147,6 @@ This project is not affiliated with Yandex. The delivery ships no rooting guides
 
 - [Русская документация](README.ru.md)
 - [Project page](https://websanya.github.io/station-panel/)
-- [station-suite](https://github.com/websanya/station-suite)
+- [station-suite](https://websanya.github.io/station-suite/) (Rust hardware daemon and MCP server)
+- [tonearm](https://websanya.github.io/tonearm/) (headless Apple Music daemon with `/live.mp3` and `/live.flac` streams)
+- [tg-mtproto-rss](https://websanya.github.io/tg-mtproto-rss/) (passive MTProto-to-RSS 2.0 bridge)
